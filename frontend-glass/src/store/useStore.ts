@@ -1,7 +1,8 @@
 import { create } from 'zustand';
+import type { Diagnostic } from '../engine';
 
-export type Page = 'showcase' | 'workstation' | 'progression' | 'methodology' | 'profile';
 export type Version = 'V1' | 'V2' | 'V3' | 'V4';
+export type ApiStatus = 'checking' | 'connected' | 'disconnected';
 
 export interface HistoryItem {
   id: string;
@@ -13,53 +14,30 @@ export interface HistoryItem {
   finalBucket: string;
   features: number[];
   novelty: number;
-  diagnostic: Record<string, any>;
+  diagnostic: Diagnostic;
+  scenario: string;
 }
 
 interface State {
-  currentPage: Page;
   activeVersion: Version;
-  currentTxn: {
-    features: number[] | null;
-    amount: number | null;
-    time: number | null;
-    decision: string | null;
-    risk: number | null;
-    uncertainty: number | null;
-    novelty: number | null;
-    diagnostic: Record<string, any> | null;
-  };
   history: HistoryItem[];
-  apiStatus: 'disconnected' | 'connected' | 'checking';
-  
-  setCurrentPage: (page: Page) => void;
+  selectedId: string | null;
+  apiStatus: ApiStatus;
   setActiveVersion: (version: Version) => void;
-  setApiStatus: (status: 'disconnected' | 'connected' | 'checking') => void;
-  setCurrentTxn: (txn: any) => void;
+  setApiStatus: (status: ApiStatus) => void;
   addHistoryItem: (item: HistoryItem) => void;
+  select: (id: string) => void;
   clearHistory: () => void;
 }
 
 export const useStore = create<State>((set) => ({
-  currentPage: 'showcase',
   activeVersion: 'V4',
-  currentTxn: {
-    features: null,
-    amount: null,
-    time: null,
-    decision: null,
-    risk: null,
-    uncertainty: null,
-    novelty: null,
-    diagnostic: null,
-  },
   history: [],
+  selectedId: null,
   apiStatus: 'checking',
-
-  setCurrentPage: (page) => set({ currentPage: page }),
   setActiveVersion: (version) => set({ activeVersion: version }),
   setApiStatus: (status) => set({ apiStatus: status }),
-  setCurrentTxn: (txn) => set({ currentTxn: txn }),
-  addHistoryItem: (item) => set((state) => ({ history: [item, ...state.history] })),
-  clearHistory: () => set({ history: [] }),
+  addHistoryItem: (item) => set((s) => ({ history: [item, ...s.history].slice(0, 40), selectedId: item.id })),
+  select: (id) => set({ selectedId: id }),
+  clearHistory: () => set({ history: [], selectedId: null }),
 }));

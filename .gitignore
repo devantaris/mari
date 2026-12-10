@@ -5,3 +5,6 @@ creditcard.csv
 creditcard_phase0_clean.csv
 node_modules/
 dist/
+
+# design-kit check output (screenshots, Chrome profiles)
+frontend-glass/.taste-skill/
